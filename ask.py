@@ -21,24 +21,30 @@ def load_key():
 
 
 def ask(question):
-    
+    #写headers,写要的body
     headers = {
-        "Authorization": "Bearer " + load_key(),
-        "Content-Type": "application/json",
+        "Authorization" : "Bearer " + load_key(),
+        "Content-Type"  :  "application/json" , 
     }
-
     body = {
-        "model": "deepseek-chat",
-        "messages": [
-            {"role": "user", "content": question}
-        ],
-        
+        "model": "deepseek-flash",
+        "messages":[{"role": "user", "content": question}
+                    ],
     }
-
-    r = requests.post(API_URL, headers=headers, json=body, timeout=30)
-
-    data = r.json()
-    return data["choices"][0]["message"]["content"]
+    try:
+        r = requests.post(API_URL,headers=headers,json=body,timeout=30)
+    except requests.exceptions.RequestException:
+        print("网络请求失败，检查网络或代理")
+        return None
+    if r.status_code == 200:    
+        data = r.json()
+        return data["choices"][0]["message"]['content']
+    if r.status_code == 401:
+        print("认证错误(401),检查.env里的key")
+        return None
+    print(f"请求失败:{r.status_code}")
+    print(r.text[:300])
+    return None
 
 
 def main():
@@ -46,6 +52,10 @@ def main():
         print("用法：python ask.py \"你的问题\"")
         sys.exit(1)
     question = sys.argv[1]
-    print(ask(question))
+
+    answer = ask(question)
+    if answer:
+        print(answer)
+    
 
 main()
