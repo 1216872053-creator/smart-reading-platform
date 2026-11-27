@@ -20,7 +20,7 @@ def load_key():
     
 
 
-def ask(question):
+def ask(prompt, system="你是一个乐于助人的助手。"):
     #写headers,写要的body
     headers = {
         "Authorization" : "Bearer " + load_key(),
@@ -28,21 +28,27 @@ def ask(question):
     }
     body = {
         "model": "deepseek-flash",
-        "messages":[{"role": "user", "content": question}
+        "messages":[{"role": "user", "content": prompt},
+                    {"role": "system", "content": "system"},
                     ],
+                    #规则写进system,资料写进user
     }
     try:
-        r = requests.post(API_URL,headers=headers,json=body,timeout=30)
+        r = requests.post(API_URL, headers=headers, json=body, timeout=30)
     except requests.exceptions.RequestException:
-        print("网络请求失败，检查网络或代理")
+        print("网络请求失败，检查网络或代理")  #网络检查
         return None
-    if r.status_code == 200:    
+    
+ 
+    if r.status_code == 200:    #请求成功
         data = r.json()
-        return data["choices"][0]["message"]['content']
-    if r.status_code == 401:
-        print("认证错误(401),检查.env里的key")
+        return data["choices"][0]["message"]["content"]
+
+    if r.status_code == 401:     #key错误处理
+        print("认证失败（401），检查 .env 里的 key")
         return None
-    print(f"请求失败:{r.status_code}")
+
+    print(f"请求失败：{r.status_code}")   #路径出错
     print(r.text[:300])
     return None
 
@@ -58,4 +64,5 @@ def main():
         print(answer)
     
 
-main()
+if __name__ == "__main__":
+    main()
