@@ -41,8 +41,7 @@ def has_chinese(question):
     for ch in question:
         if '\u4e00' <= ch <= '\u9fff':
             return True
-        else:
-            return False
+    return False
 
 def build_prompt(question, hits):
     text = "【参考资料】\n"
@@ -58,21 +57,22 @@ def build_prompt(question, hits):
     text += '"资料中没有相关信息"'
     text += "，不要编造。"
     return text
-
+def answer_question(question):
+    hits = search(question, load_docs())
+    p = build_prompt(question, hits)
+    return ask(p), hits
 def main():
     if len(sys.argv) > 1:
         question = sys.argv[1]
     else:
         question = "向量数据库是什么"
 
-    hits = search(question, load_docs())
-    p = build_prompt(question, hits)
-    #print(p)                      # 调试用，最后可以注释掉
+    answer, hits = answer_question(question)
     print("=" * 30)
-
-    answer = ask(p)
     print(answer)
-
+    print("-" * 30)
+    for d in hits:
+        print("·", d["title"])
 
 if __name__ == "__main__":
     main()    
