@@ -1,6 +1,10 @@
 import json
 import sys
 from ask import ask
+
+STOP = {"what","is","the","a","an","of","to","in","on","and","or",
+        "for","with","that","this","it","as","by","be","are","was",
+        "does","how","were","what's"}
 def load_docs():
     with open("data/docs.json", encoding="utf-8") as f:
         return json.load(f)
@@ -10,11 +14,20 @@ def load_docs():
 def search(question,docs,top=3):    #挑出最相关的3篇
     results = []
     for d in docs:
-        text = d["title"] + d["content"]
+        text = (d["title"] + d["content"]).lower()
         score = 0
-        for ch in question:
-            if ch in text:
-                score += 1
+        if has_chinese(question):
+        # 走原来的按字逻辑
+            for ch in question:
+                if ch in text:
+                    score += 1
+        else:
+            # 走新的按词逻辑
+            for w in question.lower().split():
+                if w in STOP:
+                    continue
+                if w in text:
+                    score += 1
         results.append((score,d))   #存成(分数,文档)
     results.sort(key=lambda x: x[0], reverse=True)  #排序
     top_items = results[:top]   #取前三个
@@ -23,6 +36,13 @@ def search(question,docs,top=3):    #挑出最相关的3篇
     for item in top_items:
         hits.append(item[1])       # 取元组的第 1 个元素（后面那个）
     return hits
+
+def has_chinese(question):
+    for ch in question:
+        if '\u4e00' <= ch <= '\u9fff':
+            return True
+        else:
+            return False
 
 def build_prompt(question, hits):
     text = "【参考资料】\n"
@@ -50,14 +70,7 @@ def main():
     #print(p)                      # 调试用，最后可以注释掉
     print("=" * 30)
 
-    answer = ask(
-    p,
-    system=(
-        "你是一个只根据【参考资料】回答的助手。"
-        "如果参考资料不足以回答，只输出这一句：资料中没有相关信息。"
-        "不要解释判断过程，不要复述任何要求。"
-    ),
-)
+    answer = ask(p)
     print(answer)
 
 

@@ -20,7 +20,7 @@ def load_key():
     
 
 
-def ask(prompt, system="你是一个乐于助人的助手。"):
+def ask(prompt, system="你是一个只根据【参考资料】回答的助手。用中文回答，专有名词保留英文原文。如果参考资料不足以回答，只输出这一句：资料中没有相关信息。"):
     #写headers,写要的body
     headers = {
         "Authorization" : "Bearer " + load_key(),
@@ -29,7 +29,7 @@ def ask(prompt, system="你是一个乐于助人的助手。"):
     body = {
         "model": "deepseek-flash",
         "messages":[{"role": "user", "content": prompt},
-                    {"role": "system", "content": "system"},
+                    {"role": "system", "content": system},
                     ],
                     #规则写进system,资料写进user
     }
