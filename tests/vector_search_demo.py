@@ -1,6 +1,7 @@
 import numpy as np
 import json
 import time
+from rag import build_prompt
 from sentence_transformers import SentenceTransformer
 
 with open("data/docs.json", encoding="utf-8") as f:
@@ -44,8 +45,25 @@ def vector_search(question, model, docs, doc_vectors, top=3):   #检索行为打
     scored_docs.sort(key=lambda item: item[0], reverse=True)
     return scored_docs[:top]
 
-hits = vector_search("什么是检索增强生成？", model, docs, doc_vectors)
-for score, d in hits:
-    print(f"相似度：{score:.4f} | ID：{d['id']} | {d['title']}")
-    print(d["content"][:200])
-    print()
+questions = [
+    "什么是检索增强生成？",
+    "向量数据库是什么?",
+]
+
+for question in questions:
+    query_start = time.perf_counter()
+    hits = vector_search(question, model, docs, doc_vectors)
+
+
+    documents = []
+    for score,doc in hits :
+        documents.append(doc)   
+    prompt = build_prompt(question, documents)
+
+    query_ms = (time.perf_counter() - query_start) * 1000
+    for score, d in hits:
+        print(f"相似度：{score:.4f} | ID：{d['id']} | {d['title']}")
+        print(d["content"][:200])
+        print() 
+    print(f"检索到提示词耗时：{query_ms:.2f} 毫秒")
+    print(prompt)    
