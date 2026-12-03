@@ -11,7 +11,7 @@ def load_docs():
 
 #print(len(load_docs()))
 
-def search(question,docs,top=3):    #挑出最相关的3篇
+def search(question,docs,top=3):    #检索函数-挑出最相关的3篇
     results = []
     for d in docs:
         text = (d["title"] + d["content"]).lower()

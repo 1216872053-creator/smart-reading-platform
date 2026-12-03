@@ -1,8 +1,8 @@
 import numpy as np
 import json
 import time
-from rag import build_prompt
 from sentence_transformers import SentenceTransformer
+from rag import build_prompt, search
 
 with open("data/docs.json", encoding="utf-8") as f:
     docs = json.load(f)
@@ -45,15 +45,35 @@ def vector_search(question, model, docs, doc_vectors, top=3):   #检索行为打
     scored_docs.sort(key=lambda item: item[0], reverse=True)
     return scored_docs[:top]
 
-questions = [
-    "什么是检索增强生成？",
-    "向量数据库是什么?",
+test_cases = [
+    {"question": "什么是检索增强生成？", "expected_ids": [3]},
+    {"question": "向量数据库是什么?", "expected_ids": [2]},
+    {"question": "什么是 Streamlit？", "expected_ids": [4]},
+    {"question": "什么是 FastAPI？", "expected_ids": [5]},
+    {"question": "向量检索原理是什么？", "expected_ids": [1]},
+    {"question": "我只会 Python，怎么做一个能上传文件的网页？", "expected_ids": [4]},
 ]
 
-for question in questions:
+#问题循环
+keyword_count = 0
+vector_count = 0
+for case in test_cases:
+    question = case["question"]
+    expected_ids = case["expected_ids"]
+    keyword_start = time.perf_counter()
+    keyword_hits = search(question, docs, top=3)
+    keyword_ms = (time.perf_counter() - keyword_start) * 1000
+    keyword_ids = []
+    for doc in keyword_hits:
+        keyword_ids.append(doc["id"])
+
+    print("问题", question)
+    print("预期文档 ID", expected_ids)
+    print("关键词前三个 ID", keyword_ids)
+
     query_start = time.perf_counter()
     hits = vector_search(question, model, docs, doc_vectors)
-
+    vector_ms = (time.perf_counter() - query_start) * 1000
 
     documents = []
     for score,doc in hits :
@@ -61,9 +81,35 @@ for question in questions:
     prompt = build_prompt(question, documents)
 
     query_ms = (time.perf_counter() - query_start) * 1000
+    vector_ids = []
+    for doc in documents:
+        vector_ids.append(doc["id"])
+
+    print("向量前三个 ID", vector_ids)
+    keyword_hit = False
+    vector_hit = False
+
+    for expected_id in expected_ids:
+        if expected_id in keyword_ids:
+            keyword_hit = True
+        if expected_id in vector_ids:
+            vector_hit = True
+
+    print("关键词 Hit@3", keyword_hit)
+    print("向量 Hit@3", vector_hit)
+    print(f"关键词检索耗时：{keyword_ms:.3f} 毫秒")
+    print(f"向量检索耗时：{vector_ms:.3f} 毫秒")
+    if keyword_hit:
+        keyword_count += 1
+    if vector_hit:
+        vector_count += 1
     for score, d in hits:
         print(f"相似度：{score:.4f} | ID：{d['id']} | {d['title']}")
         print(d["content"][:200])
         print() 
     print(f"检索到提示词耗时：{query_ms:.2f} 毫秒")
-    print(prompt)    
+    print(prompt) 
+
+test_count = len(test_cases)
+print(f"关键词命中 {keyword_count}/{test_count}，命中率 {keyword_count / test_count:.1%}")
+print(f"向量命中 {vector_count}/{test_count}，命中率 {vector_count / test_count:.1%}")
