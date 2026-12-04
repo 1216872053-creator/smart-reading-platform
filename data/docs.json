@@ -102,7 +102,7 @@
     "page": 1
   },
   {
-    "id": 14,
+    "id": 192,
     "title": "RAG_NeurIPS2020 第2页 第1块",
     "content": "The\tDivine\nComedy\t(x) q\nQuery\nEncoder\nq(x)\nMIPS pθ\nGenerator pθ\n(Parametric)\nMargin-\nalize\nThis\t14th\tcentury\twork\nis\tdivided\tinto\t3\nsections:\t\"Inferno\",\n\"Purgatorio\"\t&\n\"Paradiso\"\t\t\t\t\t\t\t\t\t(y)\nEnd-to-End Backprop through q and pθ\nBarack\tObama\twas\nborn\tin\tHawaii.(x)\nFact Veriﬁcation: Fact Query\nsupports\t(y)\nQuestion Generation\nFact Veriﬁcation:\nLabel Generation\nDocument\nIndex\nDefine\t\"middle\tear\"(x)\nQ",
     "created": "2026-11-28",
@@ -206,7 +206,7 @@
     "page": 2
   },
   {
-    "id": 26,
+    "id": 193,
     "title": "RAG_NeurIPS2020 第3页 第1块",
     "content": "by θ that generates a current token based on a context of the previous i− 1 tokens y1:i−1, the original\ninput x and a retrieved passage z.\nTo train the retriever and generator end-to-end, we treat the retrieved document as a latent variable.\nWe propose two models that marginalize over the latent documents in different ways to produce a\ndistribution over generated text. In one approach, RAG-Sequenc",
     "created": "2026-11-28",
@@ -294,7 +294,7 @@
     "page": 3
   },
   {
-    "id": 36,
+    "id": 194,
     "title": "RAG_NeurIPS2020 第4页 第1块",
     "content": "minimize the negative marginal log-likelihood of each target, ∑ j− log p(yj|xj) using stochastic\ngradient descent with Adam [28]. Updating the document encoder BERTd during training is costly as\nit requires the document index to be periodically updated as REALM does during pre-training [20].\nWe do not ﬁnd this step necessary for strong performance, and keep the document encoder (and\nindex) ﬁxed, o",
     "created": "2026-11-28",
@@ -390,7 +390,7 @@
     "page": 4
   },
   {
-    "id": 47,
+    "id": 195,
     "title": "RAG_NeurIPS2020 第5页 第1块",
     "content": "MSMARCO as an open-domain abstractive QA task. MSMARCO has some questions that cannot be\nanswered in a way that matches the reference answer without access to the gold passages, such as\n“What is the weather in Volcano, CA?” so performance will be lower without using gold passages.\nWe also note that some MSMARCO questions cannot be answered using Wikipedia alone. Here,\nRAG can rely on parametric kn",
     "created": "2026-11-28",
@@ -494,7 +494,7 @@
     "page": 5
   },
   {
-    "id": 59,
+    "id": 196,
     "title": "RAG_NeurIPS2020 第6页 第1块",
     "content": "Table 1: Open-Domain QA Test Scores. For TQA,\nleft column uses the standard test set for Open-\nDomain QA, right column uses the TQA-Wiki\ntest set. See Appendix D for further details.\nModel NQ TQA WQ CT\nClosed\nBook\nT5-11B [52] 34.5 - /50.1 37.4 -\nT5-11B+SSM[52] 36.6 - /60.5 44.7 -\nOpen\nBook\nREALM [20] 40.4 - / - 40.7 46.8\nDPR [26] 41.5 57.9/ - 41.1 50.6\nRAG-Token 44.1 55.2/66.1 45.5 50.0\nRAG-Seq. 4",
     "created": "2026-11-28",
@@ -590,7 +590,7 @@
     "page": 6
   },
   {
-    "id": 70,
+    "id": 197,
     "title": "RAG_NeurIPS2020 第7页 第1块",
     "content": "Document 1: his works are considered classics of American\nliterature ... His wartime experiences formed the basis for his novel\n”A Farewell to Arms” (1929) ...\nDocument 2: ... artists of the 1920s ”Lost Generation” expatriate\ncommunity. His debut novel, ”The Sun Also Rises”, was published\nin 1926.\nBOS\n”\nTheSunAlso R ises ” is a novel by this author of ” A Farewellto Arms ”\nDoc 1\nDoc 2\nDoc 3\nDoc 4\n",
     "created": "2026-11-28",
@@ -694,7 +694,7 @@
     "page": 7
   },
   {
-    "id": 82,
+    "id": 198,
     "title": "RAG_NeurIPS2020 第8页 第1块",
     "content": "Table 4: Human assessments for the Jeopardy\nQuestion Generation Task.\nFactuality Speciﬁcity\nBART better 7.1% 16.8%\nRAG better 42.7% 37.4%\nBoth good 11.7% 11.8%\nBoth poor 17.7% 6.9%\nNo majority 20.8% 20.1%\nTable 5: Ratio of distinct to total tri-grams for\ngeneration tasks.\nMSMARCO Jeopardy QGen\nGold 89.6% 90.0%\nBART 70.7% 32.4%\nRAG-Token 77.8% 46.8%\nRAG-Seq. 83.5% 53.8%\nTable 6: Ablations on the de",
     "created": "2026-11-28",
@@ -766,7 +766,7 @@
     "page": 8
   },
   {
-    "id": 90,
+    "id": 199,
     "title": "RAG_NeurIPS2020 第9页 第1块",
     "content": "General-Purpose Architectures for NLP Prior work on general-purpose architectures for NLP\ntasks has shown great success without the use of retrieval. A single, pre-trained language model\nhas been shown to achieve strong performance on various classiﬁcation tasks in the GLUE bench-\nmarks [60, 61] after ﬁne-tuning [49, 8]. GPT-2 [50] later showed that a single, left-to-right, pre-trained\nlanguage mo",
     "created": "2026-11-28",
@@ -862,7 +862,7 @@
     "page": 9
   },
   {
-    "id": 101,
+    "id": 200,
     "title": "RAG_NeurIPS2020 第10页 第1块",
     "content": "Broader Impact\nThis work offers several positive societal beneﬁts over previous work: the fact that it is more\nstrongly grounded in real factual knowledge (in this case Wikipedia) makes it “hallucinate” less\nwith generations that are more factual, and offers more control and interpretability. RAG could be\nemployed in a wide variety of scenarios with direct beneﬁt to society, for example by endowin",
     "created": "2026-11-28",
@@ -950,7 +950,7 @@
     "page": 10
   },
   {
-    "id": 111,
+    "id": 201,
     "title": "RAG_NeurIPS2020 第11页 第1块",
     "content": "[7] Christopher Clark and Matt Gardner. Simple and Effective Multi-Paragraph Reading Compre-\nhension. arXiv:1710.10723 [cs], October 2017. URL http://arxiv.org/abs/1710.10723.\narXiv: 1710.10723.\n[8] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of\nDeep Bidirectional Transformers for Language Understanding. In Proceedings of the 2019 Con-\nference of the North ",
     "created": "2026-11-28",
@@ -1038,7 +1038,7 @@
     "page": 11
   },
   {
-    "id": 121,
+    "id": 202,
     "title": "RAG_NeurIPS2020 第12页 第1块",
     "content": "[20] Kelvin Guu, Kenton Lee, Zora Tung, Panupong Pasupat, and Ming-Wei Chang. REALM:\nRetrieval-augmented language model pre-training. ArXiv, abs/2002.08909, 2020. URL https:\n//arxiv.org/abs/2002.08909.\n[21] Tatsunori B Hashimoto, Kelvin Guu, Yonatan Oren, and Percy S Liang. A\nretrieve-and-edit framework for predicting structured outputs. In S. Bengio,\nH. Wallach, H. Larochelle, K. Grauman, N. Cesa",
     "created": "2026-11-28",
@@ -1134,7 +1134,7 @@
     "page": 12
   },
   {
-    "id": 132,
+    "id": 203,
     "title": "RAG_NeurIPS2020 第13页 第1块",
     "content": "for Computational Linguistics, pages 6086–6096, Florence, Italy, July 2019. Association for\nComputational Linguistics. doi: 10.18653/v1/P19-1612. URL https://www.aclweb.org/\nanthology/P19-1612.\n[32] Mike Lewis, Yinhan Liu, Naman Goyal, Marjan Ghazvininejad, Abdelrahman Mohamed,\nOmer Levy, Veselin Stoyanov, and Luke Zettlemoyer. BART: Denoising sequence-to-sequence\npre-training for natural language",
     "created": "2026-11-28",
@@ -1230,7 +1230,7 @@
     "page": 13
   },
   {
-    "id": 143,
+    "id": 204,
     "title": "RAG_NeurIPS2020 第14页 第1块",
     "content": "approaches 2016 co-located with the 30th Annual Conference on Neural Information Processing\nSystems (NIPS 2016), Barcelona, Spain, December 9, 2016, volume 1773 of CEUR Workshop\nProceedings. CEUR-WS.org, 2016. URL http://ceur-ws.org/Vol-1773/CoCoNIPS_\n2016_paper9.pdf.\n[44] Rodrigo Nogueira and Kyunghyun Cho. Passage re-ranking with BERT. arXiv preprint\narXiv:1901.04085, 2019. URL https://arxiv.org",
     "created": "2026-11-28",
@@ -1326,7 +1326,7 @@
     "page": 14
   },
   {
-    "id": 154,
+    "id": 205,
     "title": "RAG_NeurIPS2020 第15页 第1块",
     "content": "[56] James Thorne, Andreas Vlachos, Christos Christodoulopoulos, and Arpit Mittal. FEVER: a\nlarge-scale dataset for fact extraction and VERiﬁcation. In Proceedings of the 2018 Conference\nof the North American Chapter of the Association for Computational Linguistics: Human\nLanguage Technologies, Volume 1 (Long Papers), pages 809–819, New Orleans, Louisiana,\nJune 2018. Association for Computational ",
     "created": "2026-11-28",
@@ -1422,7 +1422,7 @@
     "page": 15
   },
   {
-    "id": 165,
+    "id": 206,
     "title": "RAG_NeurIPS2020 第16页 第1块",
     "content": "[66] Thomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue, Anthony\nMoi, Pierric Cistac, Tim Rault, Rémi Louf, Morgan Funtowicz, Joe Davison, Sam Shleifer,\nPatrick von Platen, Clara Ma, Yacine Jernite, Julien Plu, Canwen Xu, Teven Le Scao, Sylvain\nGugger, Mariama Drame, Quentin Lhoest, and Alexander M. Rush. Huggingface’s transformers:\nState-of-the-art natural language proces",
     "created": "2026-11-28",
@@ -1454,7 +1454,7 @@
     "page": 16
   },
   {
-    "id": 168,
+    "id": 207,
     "title": "RAG_NeurIPS2020 第17页 第1块",
     "content": "Appendices for Retrieval-Augmented Generation for\nKnowledge-Intensive NLP Tasks\nA Implementation Details\nFor Open-domain QA we report test numbers using 15 retrieved documents for RAG-Token models.\nFor RAG-Sequence models, we report test results using 50 retrieved documents, and we use the\nThorough Decoding approach since answers are generally short. We use greedy decoding for QA as\nwe did not ﬁnd",
     "created": "2026-11-28",
@@ -1518,7 +1518,7 @@
     "page": 17
   },
   {
-    "id": 175,
+    "id": 208,
     "title": "RAG_NeurIPS2020 第18页 第1块",
     "content": "D Further Details on Open-Domain QA\nFor open-domain QA, multiple answer annotations are often available for a given question. These\nanswer annotations are exploited by extractive models during training as typically all the answer\nannotations are used to ﬁnd matches within documents when preparing training data. For RAG, we\nalso make use of multiple annotation examples for Natural Questions and Web",
     "created": "2026-11-28",
@@ -1614,7 +1614,7 @@
     "page": 18
   },
   {
-    "id": 186,
+    "id": 209,
     "title": "RAG_NeurIPS2020 第19页 第1块",
     "content": "Table 7: Number of instances in the datasets used. *A hidden subset of this data is used for evaluation\nTask Train Development Test\nNatural Questions 79169 8758 3611\nTriviaQA 78786 8838 11314\nWebQuestions 3418 362 2033\nCuratedTrec 635 134 635\nJeopardy Question Generation 97392 13714 26849\nMS-MARCO 153726 12468 101093*\nFEVER-3-way 145450 10000 10000\nFEVER-2-way 96966 6666 6666\nparameters. The best ",
     "created": "2026-11-28",

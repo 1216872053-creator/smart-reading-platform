@@ -31,10 +31,12 @@ for pno, page in enumerate(reader.pages, 1):     # 页码从 1 开始
             "created": "2026-11-28",
             "source": "RAG_NeurIPS2020_Lewis_et_al.pdf",
             "page": pno,
-        })    
+        })
+        next_id += 1
+            
         if len(chunk) < CHUNK_SIZE:      # ← 已经是最后一截了
             break
-        next_id += 1
+        
         num += 1
         start += STEP                            # 前进 350，不是 400
 
