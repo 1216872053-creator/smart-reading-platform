@@ -1,6 +1,8 @@
 import json
 import sys
 from ask import ask
+from core.rag import search_kb
+from core.resources import get_model, get_collection
 
 STOP = {"what","is","the","a","an","of","to","in","on","and","or",
         "for","with","that","this","it","as","by","be","are","was",
@@ -58,7 +60,7 @@ def build_prompt(question, hits):
     text += "，不要编造。"
     return text
 def answer_question(question):
-    hits = search(question, load_docs())
+    hits = search_kb(question, load_docs(), get_model(), get_collection())
     p = build_prompt(question, hits)
     return ask(p), hits
 def main():

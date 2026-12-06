@@ -37,9 +37,20 @@ if st.button("提问", type="primary") and question.strip():
         st.error("调用失败，请检查网络或 .env 里的 key")
 
     st.divider()
-    st.caption("参考来源：" + "、".join(f"《{d['title']}》" for d in hits))
+    source_labels = []
+    for d in hits:
+        label = d.get("source") or d["title"]
+        page = d.get("page", 0)
+        if page:
+            label += f"（第 {page} 页）"
+        source_labels.append(label)
+
+    if source_labels:
+        st.caption("参考来源：" + "、".join(source_labels))
+    else:
+        st.caption("当前未检索到参考资料")
 
     with st.expander("查看检索到的原文片段"):
         for i, d in enumerate(hits, 1):
-            st.markdown(f"**{i}.《{d['title']}》**")
+            st.markdown(f"**{i}. {source_labels[i - 1]}**")
             st.text(d["content"][:300] + "…")
