@@ -1,0 +1,86 @@
+from pypdf import PdfReader
+import json
+from pathlib import Path
+from datetime import date
+def parse_pdf(pdf_path, start_id=1):
+
+    reader = PdfReader(pdf_path)
+
+    new_chunks = []
+    next_id = start_id
+    source = Path(pdf_path).name
+    title = Path(pdf_path).stem
+    created = date.today().isoformat()
+    for pno, page in enumerate(reader.pages, 1):     # 页码从 1 开始
+        text = page.extract_text() or ""             # 防 None
+        for num, chunk in enumerate(split_text(text), 1):              #注意不要丢掉低于400字的块
+            new_chunks.append({
+                "id": next_id,
+                "content": chunk,
+                "page": pno,
+                "title": f"{title} 第{pno}页 第{num}块",
+                "source": source,
+                "created": created
+            })
+            next_id += 1
+
+    return new_chunks
+
+def split_text(text):
+    CHUNK_SIZE = 400
+    OVERLAP = 50
+    STEP = CHUNK_SIZE - OVERLAP
+
+    new_text = []
+
+    start = 0
+
+    while start < len(text):                     #注意不要丢掉低于400字的块
+                chunk = text[start:start + CHUNK_SIZE]
+                new_text.append(chunk)
+                if len(chunk) < CHUNK_SIZE:      # ← 已经是最后一截了
+                    break
+                start += STEP                            # 前进 350，不是 40
+    return new_text
+
+def parse_txt(txt_path, start_id=1):
+    text = Path(txt_path).read_text(encoding="utf-8")
+
+    new_chunks = []
+    next_id = start_id
+    source = Path(txt_path).name
+    title = Path(txt_path).stem
+    created = date.today().isoformat()
+    for num, chunk in enumerate(split_text(text), 1):              #注意不要丢掉低于400字的块
+            new_chunks.append({
+                "id": next_id,
+                "content": chunk,
+                "page": 0,
+                "title": f"{title}  第{num}块",
+                "source": source,
+                "created": created
+            })
+            next_id += 1
+
+    return new_chunks
+
+def has_source(docs, source):
+    record = []
+    for doc in docs :
+       record = doc.get("source") or ""
+       if record.casefold() == source.casefold():
+                return True
+    return False
+
+def chunks_to_add(file_path, docs):
+    path = Path(file_path)
+    source = path.name
+    suffix = path.suffix.lower()
+    if suffix not in {".pdf", ".txt"}:
+        raise ValueError(f"Unsupported file extension: {suffix or '(none)'}")
+    if has_source(docs, source):
+        return []
+    next_id = max((d["id"] for d in docs), default=0) + 1
+    if suffix == ".pdf":
+        return parse_pdf(path, start_id=next_id)
+    return parse_txt(path, start_id=next_id)
