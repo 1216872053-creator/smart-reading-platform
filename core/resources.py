@@ -14,12 +14,15 @@ def get_model():
 
 
 @cache
-def get_collection():
+def get_collection(create=False):
     # 复用数据库连接，记录仍由 Chroma 从持久化目录读取。
     import chromadb
 
     client = chromadb.PersistentClient(path="data/chroma/d14")
-    return client.get_collection(
-        name="reading_chunks",
-        embedding_function=None,
-    )
+    if create:
+        return client.get_or_create_collection(
+            name="reading_chunks",
+            embedding_function=None,
+            configuration={"hnsw": {"space": "cosine"}},
+        )
+    return client.get_collection(name="reading_chunks", embedding_function=None)

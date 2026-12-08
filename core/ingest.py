@@ -84,3 +84,34 @@ def chunks_to_add(file_path, docs):
     if suffix == ".pdf":
         return parse_pdf(path, start_id=next_id)
     return parse_txt(path, start_id=next_id)
+
+def upsert_chunks(docs, model, collection):
+    if not docs:
+          return 0
+    ids = []
+    texts = []
+    metadatas = []
+    for doc in docs:
+        ids.append(str(doc["id"]))
+        texts.append(doc["title"] + "\n" + doc["content"])
+        metadatas.append({
+            "title": doc["title"],
+            "source": doc.get("source", "手工录入"),
+            "page": doc.get("page", 0),
+        })
+    doc_vectors = model.encode(texts).tolist()
+    collection.upsert(
+        ids=ids,
+        documents=texts,
+        embeddings=doc_vectors,
+        metadatas=metadatas,
+    )
+    return len(docs)
+
+def find_missing_chunks(docs, collection):
+    existing_ids = set(collection.get(include=[])["ids"])
+    missing_docs = []
+    for doc in docs:
+         if str(doc["id"]) not in existing_ids:
+              missing_docs.append(doc)
+    return missing_docs
