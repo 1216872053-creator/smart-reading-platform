@@ -1,0 +1,128 @@
+[
+  {
+    "question": "RAG 论文用什么分别存储参数化和非参数化知识？",
+    "expected_ids": [
+      9,
+      18
+    ]
+  },
+  {
+    "question": "论文指出，只把知识存进模型参数会有哪些局限？",
+    "expected_ids": [
+      12
+    ]
+  },
+  {
+    "question": "RAG 论文比较的两种做法，在生成时如何使用检索到的段落？",
+    "expected_ids": [
+      10,
+      19,
+      27
+    ]
+  },
+  {
+    "question": "什么是检索增强生成？",
+    "expected_ids": [
+      3
+    ]
+  },
+  {
+    "question": "向量数据库是什么?",
+    "expected_ids": [
+      2
+    ]
+  },
+  {
+    "question": "什么是 Streamlit？",
+    "expected_ids": [
+      4
+    ]
+  },
+  {
+    "question": "什么是 FastAPI？",
+    "expected_ids": [
+      5
+    ]
+  },
+  {
+    "question": "向量检索原理是什么？",
+    "expected_ids": [
+      1
+    ]
+  },
+  {
+    "question": "我只会 Python，怎么做一个能上传文件的网页？",
+    "expected_ids": [
+      4
+    ]
+  },
+  {
+    "question": "RAG 论文的方法实验使用了哪个月份的维基百科快照作为知识源？",
+    "expected_ids": [
+      41,
+      42
+    ]
+  },
+  {
+    "question": "论文如何切分每篇维基百科文章：每段多少词，段落之间是否重叠？",
+    "expected_ids": [
+      42
+    ]
+  },
+  {
+    "question": "FEVER 实验中，检索前十条里包含至少一篇标注证据文章的比例是多少？",
+    "expected_ids": [
+      77
+    ]
+  },
+  {
+    "question": "RAG 训练时固定了哪个编码器和索引，又微调了哪些模型组件？",
+    "expected_ids": [
+      37
+    ]
+  },
+  {
+    "question": "RAG 论文把哪四个数据集用于开放域问答评测？",
+    "expected_ids": [
+      45
+    ]
+  },
+  {
+    "question": "FEVER 标准三分类任务分别有哪些标签？",
+    "expected_ids": [
+      54,
+      56
+    ]
+  },
+  {
+    "question": "论文使用的 BART-large 生成器有多少参数？",
+    "expected_ids": [
+      34
+    ]
+  },
+  {
+    "question": "开放域问答实验用什么指标衡量生成答案与标准答案完全一致？",
+    "expected_ids": [
+      46
+    ]
+  },
+  {
+    "question": "Jeopardy 问题生成的人工评估中，BART 比 RAG 更符合事实的比例是多少？",
+    "expected_ids": [
+      64,
+      198
+    ]
+  },
+  {
+    "question": "How does the RAG paper measure the diversity of generated text?",
+    "expected_ids": [
+      78
+    ]
+  },
+  {
+    "question": "开放域问答测试时，RAG-Token 和 RAG-Sequence 各检索多少篇文档？",
+    "expected_ids": [
+      207
+    ]
+  }
+]
