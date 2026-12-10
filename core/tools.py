@@ -1,4 +1,8 @@
 import json
+from core.rag import search_kb
+from core.resources import load_docs,get_model,get_collection
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 TOOLS = [
     {
@@ -17,6 +21,33 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_kb",
+            "description": "从本地知识库查找与问题相关的资料和来源",
+            "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "question": {"type": "string"},
+                            },
+                            "required": ["question"],
+                        },
+        }
+    },
+     {
+            "type": "function",
+            "function": {
+                "name": "get_time",
+                "description": "获取当前上海时间",
+                "parameters": {
+                        "type": "object",
+                        "properties": {},
+                        "required": [],
+                    },
+                            },
+            },
+
 ]
 
 def calculator(a, b, operator):
@@ -38,14 +69,33 @@ def calculator(a, b, operator):
 
 def run_tool_call(tool_call):
     function = tool_call["function"]
-    if function["name"] != "calculator":
+    args = json.loads(function["arguments"])
+    if function["name"] == "calculator":
+        result = calculator(**args)
+    elif function["name"] == "search_kb":
+        result = search_kb_tool(**args)
+    elif function["name"] == "get_time":
+        result = get_time(**args)
+    else:
         raise ValueError("未知工具")
 
-    args = json.loads(function["arguments"])
-    result = calculator(**args)
 
     return {
         "role": "tool",
         "tool_call_id": tool_call["id"],
-        "content": str(result),
+        "content": json.dumps(result, ensure_ascii=False),
     }
+
+def search_kb_tool(question):
+    if not isinstance(question,str):
+        raise ValueError("输入的不是字符串")
+    if  question.strip() == "":
+        raise ValueError("输入为空")
+    docs = load_docs()
+    model = get_model()
+    collection = get_collection()
+    return search_kb(question,docs,model,collection)
+
+def get_time():     #获取上海时间
+    now = datetime.now(ZoneInfo("Asia/Shanghai"))
+    return now.isoformat(timespec="seconds")

@@ -1,16 +1,11 @@
-import json
 import sys
 from ask import ask
 from core.rag import search_kb
-from core.resources import get_model, get_collection
+from core.resources import get_model, get_collection, load_docs
 
 STOP = {"what","is","the","a","an","of","to","in","on","and","or",
         "for","with","that","this","it","as","by","be","are","was",
         "does","how","were","what's"}
-def load_docs():
-    with open("data/docs.json", encoding="utf-8") as f:
-        return json.load(f)
-
 #print(len(load_docs()))
 
 def search(question,docs,top=3):    #检索函数-挑出最相关的3篇
