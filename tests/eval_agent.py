@@ -105,3 +105,14 @@ with patch("core.agent.chat", side_effect=[zero_first, zero_first]) as limit_cha
     )
 
 print("max_steps:", limit_passed)
+
+plain_reply = {"role": "assistant", "content": "Hello!"}
+
+with patch("core.agent.chat", return_value=plain_reply) as plain_chat:
+    answer = run_agent("Hello")
+    plain_passed = (
+        plain_chat.call_count == 1
+        and answer == "Hello!"
+    )
+
+print("plain_answer:", plain_passed)
