@@ -1,0 +1,62 @@
+[
+    {
+        "question": "计算负7乘8",
+        "tool": "calculator",
+        "arguments": {
+            "a": -7,
+            "b": 8,
+            "operator": "multiply"
+        },
+        "expected": -56
+    },
+    {
+        "question": "计算20除以5",
+        "tool": "calculator",
+        "arguments": {
+            "a": 20,
+            "b": 5,
+            "operator": "divide"
+        },
+        "expected": 4.0
+    },
+    {
+        "question": "计算0加9",
+        "tool": "calculator",
+        "arguments": {
+            "a": 0,
+            "b": 9,
+            "operator": "add"
+        },
+        "expected": 9
+    },
+    {
+        "question": "计算3减8",
+        "tool": "calculator",
+        "arguments": {
+            "a": 3,
+            "b": 8,
+            "operator": "subtract"
+        },
+        "expected": -5
+    },
+    {
+        "question": "计算1.5加2.25",
+        "tool": "calculator",
+        "arguments": {
+            "a": 1.5,
+            "b": 2.25,
+            "operator": "add"
+        },
+        "expected": 3.75
+    },
+    {
+        "question": "计算7除以2",
+        "tool": "calculator",
+        "arguments": {
+            "a": 7,
+            "b": 2,
+            "operator": "divide"
+        },
+        "expected": 3.5
+    }
+]

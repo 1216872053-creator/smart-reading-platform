@@ -1,8 +1,19 @@
 import json
 from unittest.mock import patch
-
 from core.agent import run_agent
+from pathlib import Path
+from time import perf_counter
+results = []
 
+def check_tool(chat, tool_message, call, expected):
+    return  (
+        chat.call_count == 2
+        and tool_message["role"] == "tool"
+        and tool_message["tool_call_id"] == call["id"]
+        and json.loads(tool_message["content"]) == expected
+)
+
+start = perf_counter()
 call = {
     "id": "call_search",
     "type": "function",
@@ -18,15 +29,10 @@ with patch("core.tools.search_kb_tool", return_value=expected_docs):
     with patch("core.agent.chat", side_effect=[first, second]) as chat:
         run_agent("What is 7 times 8?")
         tool_message = chat.call_args.args[0][-1]
-        passed = (
-            chat.call_count == 2
-            and tool_message["role"] == "tool"
-            and tool_message["tool_call_id"] == call["id"]
-            and json.loads(tool_message["content"]) == expected_docs
-        )
-
-
+        passed = check_tool(chat,tool_message,call,expected_docs)
+results.append(passed)
 print("search_kb:", passed)
+
 
 calc_call = {
     "id": "call_calc",
@@ -42,13 +48,9 @@ calc_second = {"role": "assistant", "content": "56"}
 with patch("core.agent.chat", side_effect=[calc_first, calc_second]) as calc_chat:
     run_agent("What is 7 times 8?")
     calc_message = calc_chat.call_args.args[0][-1]
-    calc_passed = (
-        calc_chat.call_count == 2
-        and calc_message["role"] == "tool"
-        and calc_message["tool_call_id"] == calc_call["id"]
-        and json.loads(calc_message["content"]) == 56
-    )
+    calc_passed = check_tool(calc_chat, calc_message, calc_call, 56)
 
+results.append(calc_passed)
 print("calculator:", calc_passed)
 
 calc_call = {
@@ -66,13 +68,8 @@ with patch("core.tools.get_time", return_value=expected_time):
     with patch("core.agent.chat", side_effect=[calc_first, calc_second]) as calc_chat:
         run_agent("What time is it in Shanghai?")
         calc_message = calc_chat.call_args.args[0][-1]
-        calc_passed = (
-            calc_chat.call_count == 2
-            and calc_message["role"] == "tool"
-            and calc_message["tool_call_id"] == calc_call["id"]
-            and json.loads(calc_message["content"]) == expected_time
-        )
-
+        calc_passed = check_tool(calc_chat, calc_message, calc_call, expected_time)
+results.append(calc_passed)
 print("get_time:", calc_passed)
 
 zero_call = {
@@ -95,6 +92,7 @@ with patch("core.agent.chat", side_effect=[zero_first, zero_second]) as zero_cha
         and zero_message["tool_call_id"] == zero_call["id"]
         and "不能除以 0" in zero_message["content"]
     )
+results.append(zero_passed)
 print("divide_by_zero:", zero_passed)
 
 with patch("core.agent.chat", side_effect=[zero_first, zero_first]) as limit_chat:
@@ -104,6 +102,7 @@ with patch("core.agent.chat", side_effect=[zero_first, zero_first]) as limit_cha
         and answer == "已达到最大步数"
     )
 
+results.append(limit_passed)
 print("max_steps:", limit_passed)
 
 plain_reply = {"role": "assistant", "content": "Hello!"}
@@ -115,4 +114,38 @@ with patch("core.agent.chat", return_value=plain_reply) as plain_chat:
         and answer == "Hello!"
     )
 
+results.append(plain_passed)
 print("plain_answer:", plain_passed)
+
+path = Path("tests/agent_eval_cases.json")
+cases = json.loads(path.read_text(encoding="utf-8"))
+
+for case in cases:
+    call = {
+        "id": "call_test",
+        "type": "function",
+        "function": {
+            "name": case["tool"],
+            "arguments": json.dumps(case["arguments"]),
+        },
+    }
+    first = {"role": "assistant", "content": None, "tool_calls": [call]}
+    second = {"role": "assistant", "content": "计算完成"}
+
+    with patch("core.agent.chat", side_effect=[first, second]) as chat:
+        run_agent(case["question"])
+        tool_message = chat.call_args.args[0][-1]
+        passed = check_tool(chat, tool_message, call, case["expected"])
+
+        results.append(passed)
+        print(case["question"], passed)
+
+print(results)
+print("总题数:", len(results))
+print("通过数:", sum(results))
+
+total_ms = (perf_counter() - start) * 1000
+pass_rate = sum(results) / len(results) * 100
+
+print(f"通过率: {pass_rate:.1f}%")
+print(f"总耗时: {total_ms:.2f} 毫秒")
