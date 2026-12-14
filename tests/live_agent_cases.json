@@ -1,0 +1,83 @@
+[
+    {
+        "question": "帮我计算1234乘以5678",
+        "expected_tool": "calculator"
+    },
+    {
+        "question": "帮我计算1111乘以2222",
+        "expected_tool": "calculator"
+    },
+    {
+        "question": "帮我计算2222除以1111",
+        "expected_tool": "calculator"
+    },
+    {
+        "question": "帮我计算1111加2222",
+        "expected_tool": "calculator"
+    },
+    {
+        "question": "帮我计算1111减2222",
+        "expected_tool": "calculator"
+    },
+    {
+    "question": "现在上海几点了？",
+    "expected_tool": "get_time"
+    },
+    {
+    "question": "今天几月几日？",
+    "expected_tool": "get_time"
+    },
+    {
+    "question": "现在北京时间是多少？",
+    "expected_tool": "get_time"
+    },
+    {
+    "question": "今天星期几？",
+    "expected_tool": "get_time"
+    },
+    {
+    "question": "请告诉我当前的年月日和具体时间？",
+    "expected_tool": "get_time"
+    },
+    {
+    "question": "根据知识库，向量数据库有哪些主流产品？",
+    "expected_tool": "search_kb"
+    },
+    {
+    "question": "请查阅本地资料，Streamlit 支持哪些功能？",
+    "expected_tool": "search_kb"
+    },
+    {
+    "question": "知识库中介绍的 FastAPI 有哪些特点？",
+    "expected_tool": "search_kb"
+    },
+    {
+    "question": "根据 RAG 论文，参数化记忆和非参数化记忆分别是什么？",
+    "expected_tool": "search_kb"
+    },
+    {
+    "question": "查阅 RAG 论文，BART-large 生成器有多少参数？",
+    "expected_tool": "search_kb"
+    },
+    {
+    "question": "你好，很高兴认识你",
+    "expected_tool": null
+    },
+    {
+    "question": "我的星座是狮子座",
+    "expected_tool": null
+},
+{
+    "question": "我今年22",
+    "expected_tool": null
+},
+{
+    "question": "鼓励我",
+    "expected_tool": null
+},
+{
+    "question": "谢谢你的参与",
+    "expected_tool": null
+}
+
+]
