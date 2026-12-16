@@ -76,25 +76,33 @@ def sync_index(docs):
     return indexed
 
 
+def import_document(path):
+    with lock_ingest():
+        docs = load_docs()
+        chunks = chunks_to_add(path, docs)
+        if chunks:
+            if not any(doc["content"].strip() for doc in chunks):
+                return 0, len(docs), 0, "empty"
+            docs.extend(chunks)
+            save_docs(docs)
+        # 同名文件也重试上次未完成的向量同步。
+        try:
+            indexed = sync_index(docs)
+        except Exception as exc:
+            raise RuntimeError("正文已保存，索引同步失败，请重试导入。") from exc
+        return len(chunks), len(docs), indexed, "added" if chunks else "unchanged"
+
+
 def main():
     parser = argparse.ArgumentParser(description="导入 PDF 或 UTF-8 TXT 并同步检索索引。")
     parser.add_argument("file", nargs="?", default=DEFAULT_FILE, help="要导入的 PDF 或 TXT 路径")
     args = parser.parse_args()
     try:
-        with lock_ingest():
-            docs = load_docs()
-            new_chunks = chunks_to_add(args.file, docs)
-            if new_chunks:
-                docs.extend(new_chunks)  # 把新块逐个加入原有资料列表。
-                save_docs(docs)
-            try:
-                indexed = sync_index(docs)
-            except Exception as exc:
-                parser.exit(1, f"JSON 已保存，Chroma 同步失败：{exc}\n重跑同一命令可以补齐向量。\n")
-    except (OSError, ValueError) as exc:
+        added, total, indexed, _ = import_document(args.file)
+    except (OSError, ValueError, RuntimeError) as exc:
         parser.exit(1, f"导入失败：{exc}\n")
-    print("新增块数:", len(new_chunks))
-    print("总条数:", len(docs))
+    print("新增块数:", added)
+    print("总条数:", total)
     print("同步向量数:", indexed)
 
 
