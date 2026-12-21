@@ -4,13 +4,17 @@ from pathlib import Path
 import sqlite3
 
 from dotenv import dotenv_values
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 import jwt
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
+
+from .documents import DocumentSummary, create_documents_table, delete_document, list_documents
+from .personal import parse_chunks, register_qa, store_chunks, sync_private_index
+from .uploads import read_upload, save_upload
 
 ROOT = Path(__file__).resolve().parents[2]
 DB = ROOT / "data/database/users.db"
@@ -20,6 +24,7 @@ bearer = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 def connect():
     db = sqlite3.connect(DB)
+    db.execute("PRAGMA foreign_keys = ON")
     db.row_factory = sqlite3.Row
     return db
 
@@ -41,6 +46,7 @@ async def lifespan(app):
                 role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user','admin'))
             )
         """)
+        create_documents_table(db)
     yield
 
 
@@ -108,3 +114,36 @@ def current_user(token: str = Depends(bearer)):
     if row is None:
         raise unauthorized()
     return dict(row)
+
+
+@app.post("/documents", status_code=201, response_model=DocumentSummary, summary="上传个人文档")
+def upload_document(file: UploadFile, user=Depends(current_user)):
+    filename, content = read_upload(file)
+    chunks = parse_chunks(filename, content, DB.parent)
+    with closing(connect()) as db, db:
+        document = save_upload(db, user_id=user["id"], filename=filename, content=content)
+        store_chunks(db, document["id"], chunks)
+        sync_private_index(db, user["id"], DB.parent)
+        return document
+
+
+@app.get("/documents", response_model=list[DocumentSummary], summary="查询自己的文档")
+def get_documents(user=Depends(current_user)):
+    with closing(connect()) as db:
+        documents = list_documents(db, user_id=user["id"])
+        return [dict(row) for row in documents]
+
+
+@app.delete("/documents/{document_id}", status_code=204, summary="删除自己的文档")
+def remove_document(
+    document_id: int = PathParam(ge=1, le=2**63 - 1), user=Depends(current_user)
+):
+    with closing(connect()) as db, db:
+        deleted = delete_document(db, document_id=document_id, user_id=user["id"])
+        if not deleted:
+            raise HTTPException(404, "文档不存在")
+        sync_private_index(db, user["id"], DB.parent)
+    return Response(status_code=204)
+
+
+register_qa(app, current_user, connect, lambda: DB.parent)

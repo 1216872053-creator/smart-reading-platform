@@ -2,7 +2,7 @@ from core.llm import chat
 from core.tools import TOOLS, run_tool_call
 
 
-def run_agent(question, max_steps=3, *, on_tool_result=None):
+def run_agent(question, max_steps=3, *, on_tool_result=None, search=None):
     messages = [{"role": "user", "content": question}]
     for _ in range(max_steps):
         reply = chat(messages, tools=TOOLS)
@@ -15,7 +15,7 @@ def run_agent(question, max_steps=3, *, on_tool_result=None):
         messages.append(reply)
         for call in calls:
             try:
-                tool_message = run_tool_call(call)
+                tool_message = run_tool_call(call) if search is None else run_tool_call(call, search=search)
             except (ValueError, TypeError, KeyError) as error:
                 tool_message = {
                     "role": "tool",

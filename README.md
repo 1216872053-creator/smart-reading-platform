@@ -11,17 +11,18 @@
 
 ```mermaid
 flowchart TD
-    UI[Streamlit] -->|上传| Parse[提取正文并切块]
-    Parse --> Docs[(JSON 原文与来源)]
+    UI[Streamlit] -->|Bearer JWT| API[FastAPI 获取当前用户]
+    API -->|上传| Parse[提取正文并切块]
+    Parse --> Docs[(SQLite 原件与文档块)]
     Docs -->|缺失 ID 对应的文档| BGE[BGE 文档编码]
     BGE --> Index[(Chroma 向量索引)]
-    UI -->|纯 RAG| Search[search_kb]
-    Search -->|BGE 问题向量| Index
+    API -->|纯 RAG| Search[search_kb]
+    Search -->|BGE 问题向量和用户过滤| Index
     Index -->|按相似度返回 ID| Lookup[按 ID 取原文]
     Docs --> Lookup
     Lookup -->|纯 RAG| Prompt[组装资料与问题]
     Prompt --> Model[DeepSeek]
-    UI -->|Agent| Agent[run_agent]
+    API -->|Agent| Agent[run_agent]
     Agent -->|消息与工具声明| Model
     Model -->|工具请求| Agent
     Agent -->|查询知识库| Search
@@ -31,7 +32,7 @@ flowchart TD
     Model -->|最终回答| UI
 ```
 
-[入库入口](ingest.py) 先保存正文，再按 ID 补齐向量。PDF 按页切块，每块最多 400 个字符，相邻块重叠 50 个字符。两个模式共用 [检索函数](core/rag.py)。[Agent 循环](core/agent.py) 默认最多请求模型 3 次，每个工具结果通过调用 ID 与请求配对。
+[个人库入口](backend/app/main.py) 从登录身份获取用户 ID。PDF 按页切块，每块最多 400 个字符，相邻块重叠 50 个字符。两个模式共用 [检索函数](core/rag.py)。[Agent 循环](core/agent.py) 默认最多请求模型 3 次，每个工具结果通过调用 ID 与请求配对。
 
 ## 在 Windows 上运行
 
@@ -60,13 +61,18 @@ SentenceTransformer("BAAI/bge-small-zh-v1.5", device="cpu")
 
 ### 配置问答并启动
 
-在项目根目录创建本地 `.env`，第一行按 `DEEPSEEK_API_KEY=你的密钥` 格式填写自己的 DeepSeek API 密钥，不加引号。请勿提交该文件。真实问答会发送问题和相关资料到 DeepSeek 并消耗 API 额度。
+在项目根目录创建本地 `.env`，第一行按 `DEEPSEEK_API_KEY=你的密钥` 格式填写自己的 DeepSeek API 密钥，不加引号。另起一行配置 `JWT_SECRET`，使用至少 32 字节的独立随机值。请勿提交该文件。真实问答会发送问题和相关资料到 DeepSeek 并消耗 API 额度。
+
+从项目根目录打开两个 PowerShell 窗口，各运行一条命令。
 
 ```powershell
+& './.venv/Scripts/python.exe' -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 & './.venv/Scripts/python.exe' -m streamlit run frontend/app.py
 ```
 
-打开终端显示的地址，通常为 http://localhost:8501。可先在侧栏上传一个包含「星桥阅读室的预约口令是松果七号」的 TXT，点击「加入知识库」，再用纯 RAG 问「星桥阅读室的预约口令是什么？」。检查答案与文件名。切换 Agent 运行上表的计算示例，乘积应为 7006652。
+打开终端显示的地址，通常为 http://localhost:8501。注册并登录后，在侧栏上传包含「星桥阅读室的预约口令是松果七号」的 TXT，再用纯 RAG 提问并检查出处。切换 Agent 可验证知识库工具和上表的计算示例。退出后换另一个账号，可独立上传同一文件。侧栏删除会移除当前账号的原件、正文和索引。
+
+个人知识库使用 SQLite 和独立的 Chroma 集合。旧版 CLI 与评测继续使用仓库的示例数据和原有索引。将示例添加到个人库时，请用该账号上传原始文件。
 
 ## 复跑评测
 

@@ -67,13 +67,13 @@ def calculator(a, b, operator):
         return a / b
     raise ValueError("不支持的运算")
 
-def run_tool_call(tool_call):
+def run_tool_call(tool_call, *, search=None):
     function = tool_call["function"]
     args = json.loads(function["arguments"])
     if function["name"] == "calculator":
         result = calculator(**args)
     elif function["name"] == "search_kb":
-        result = search_kb_tool(**args)
+        result = (search_kb_tool if search is None else search)(**args)
     elif function["name"] == "get_time":
         result = get_time(**args)
     else:

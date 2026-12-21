@@ -5,4 +5,5 @@ __pycache__/
 data/uploads/*
 data/chroma/*
 data/database/*.db
+data/database/private_index/
 .vscode/

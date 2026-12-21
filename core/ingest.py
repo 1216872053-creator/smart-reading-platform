@@ -44,7 +44,7 @@ def split_text(text):
     return new_text
 
 def parse_txt(txt_path, start_id=1):
-    text = Path(txt_path).read_text(encoding="utf-8")
+    text = Path(txt_path).read_text(encoding="utf-8-sig")
 
     new_chunks = []
     next_id = start_id
@@ -85,20 +85,22 @@ def chunks_to_add(file_path, docs):
         return parse_pdf(path, start_id=next_id)
     return parse_txt(path, start_id=next_id)
 
-def upsert_chunks(docs, model, collection):
+def upsert_chunks(docs, model, collection, user_id=None):
     if not docs:
           return 0
     ids = []
     texts = []
     metadatas = []
     for doc in docs:
-        ids.append(str(doc["id"]))
+        ids.append(str(doc["id"]) if user_id is None else f"{user_id}_{doc['id']}")
         texts.append(doc["title"] + "\n" + doc["content"])
         metadatas.append({
             "title": doc["title"],
             "source": doc.get("source", "手工录入"),
             "page": doc.get("page", 0),
         })
+        if user_id is not None:
+            metadatas[-1]["user_id"] = user_id
     doc_vectors = model.encode(texts).tolist()
     collection.upsert(
         ids=ids,
@@ -108,10 +110,12 @@ def upsert_chunks(docs, model, collection):
     )
     return len(docs)
 
-def find_missing_chunks(docs, collection):
-    existing_ids = set(collection.get(include=[])["ids"])
+def find_missing_chunks(docs, collection, user_id=None):
+    where = {"user_id": user_id} if user_id is not None else None
+    existing_ids = set(collection.get(include=[], where=where)["ids"])
     missing_docs = []
     for doc in docs:
-         if str(doc["id"]) not in existing_ids:
+         chunk_id = str(doc["id"]) if user_id is None else f"{user_id}_{doc['id']}"
+         if chunk_id not in existing_ids:
               missing_docs.append(doc)
     return missing_docs
