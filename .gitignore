@@ -4,6 +4,6 @@ __pycache__/
 .env
 data/uploads/*
 data/chroma/*
-data/database/*.db
-data/database/private_index/
+data/docs.json.bak
+data/database/
 .vscode/
