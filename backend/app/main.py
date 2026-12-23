@@ -2,7 +2,6 @@ from contextlib import asynccontextmanager, closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
-
 from dotenv import dotenv_values
 from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -12,6 +11,7 @@ import jwt
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
+from .admin import register_admin
 from .documents import DocumentSummary, create_documents_table, delete_document, list_documents
 from .personal import parse_chunks, register_qa, store_chunks, sync_private_index
 from .uploads import read_upload, save_upload
@@ -146,4 +146,5 @@ def remove_document(
     return Response(status_code=204)
 
 
+register_admin(app, current_user, connect)
 register_qa(app, current_user, connect, lambda: DB.parent)
