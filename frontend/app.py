@@ -1,4 +1,5 @@
 # Streamlit 前端入口，后续补充页面。
+import secrets
 import sys
 from pathlib import Path
 import requests
@@ -12,22 +13,26 @@ sys.path.insert(0, str(ROOT))
 API_URL = "http://127.0.0.1:8000"
 
 
-def api(method, path, **kwargs):
+def api(method, path, *, optional=False, timeout=150, **kwargs):
     token = st.session_state.get("access_token")
     try:
         with requests.Session() as session:
             session.trust_env = False
-            res = session.request(method, API_URL + path, timeout=150,
+            res = session.request(method, API_URL + path, timeout=timeout,
                                   headers={"Authorization": f"Bearer {token}"} if token else {},
                                   **kwargs)
     except requests.RequestException:
+        if optional:
+            return None
         st.error("无法连接 FastAPI，请检查本机后端是否已启动。")
         st.stop()
     if res.status_code == 401 and token:
-        st.session_state.pop("access_token", None)
+        st.session_state.clear()
         st.session_state["expired"] = True
         st.rerun()
     if not res.ok:
+        if optional:
+            return None
         detail = res.json().get("detail") if res.headers.get("Content-Type", "").startswith("application/json") else None
         st.error(detail if isinstance(detail, str) else f"请求失败（{res.status_code}）")
         st.stop()
@@ -52,9 +57,14 @@ if not st.session_state.get("access_token"):
     if login:
         result = api("POST", "/auth/login", data={"username": username, "password": password})
         st.session_state["access_token"] = result["access_token"]
+        st.session_state["input_id"] = secrets.token_hex(8)
         st.rerun()
     st.stop()
 
+# 每次登录使用新的输入控件，避免切换账号后复用文件和问题。
+if "input_id" not in st.session_state:
+    st.session_state["input_id"] = secrets.token_hex(8)
+input_id = st.session_state["input_id"]
 with st.sidebar:
     profile = api("GET", "/auth/me")
     st.write(profile["username"])
@@ -62,7 +72,7 @@ with st.sidebar:
         st.session_state.clear()
         st.rerun()
     st.header("个人知识库")
-    upload = st.file_uploader("上传 PDF 或 UTF-8 TXT", type=["pdf", "txt"])
+    upload = st.file_uploader("上传 PDF 或 UTF-8 TXT", type=["pdf", "txt"], key=f"upload_{input_id}")
     if st.button("加入知识库", disabled=upload is None, key="import_file"):
         with st.spinner("正在解析文档并同步索引…"):
             api("POST", "/documents", files={"file": (upload.name, upload.getvalue())})
@@ -76,8 +86,21 @@ with st.sidebar:
             api("DELETE", f"/documents/{doc['id']}")
             st.rerun()
 
+    # 前端按角色显示入口，后端对每次统计请求独立鉴权。
+    if profile["role"] == "admin":
+        st.divider()
+        st.subheader("管理员统计")
+        if st.toggle("显示全站统计"):
+            stats = api("GET", "/admin/stats", optional=True, timeout=5)
+            if stats is None:
+                st.warning("暂时无法读取统计，请刷新页面确认权限或稍后重试。")
+            else:
+                users, documents = st.columns(2)
+                users.metric("账号总数", stats["user_count"])
+                documents.metric("文档总数", stats["document_count"])
+
 mode = st.radio("问答模式", ["纯 RAG", "Agent"], horizontal=True)
-question = st.text_input("输入你的问题", placeholder="例如：什么是检索增强生成？")
+question = st.text_input("输入你的问题", placeholder="例如：什么是检索增强生成？", key=f"question_{input_id}")
 
 if st.button("提问", type="primary") and question.strip():
     with st.spinner("正在回答…"):
