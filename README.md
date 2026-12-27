@@ -79,6 +79,21 @@ SentenceTransformer("BAAI/bge-small-zh-v1.5", device="cpu")
 - **上传去重**按账号和文件内容判断。同一账号改名后重复上传相同内容会被拒绝，同名但内容不同的文件可以分别保存。
 - **命令行与评测**使用 `data/docs.json` 和 `data/chroma/d14`。网页上传不会修改这份示例数据。若要在网页中查询示例资料，请登录后上传对应原件。
 
+## 纯 RAG 流式问答
+
+网页选择「纯 RAG」后会逐段显示正文，正常结束后展示引用。空库直接提示资料不足。若中途断流，已显示的文字可能不完整，请以错误提示为准。
+
+`POST /questions` 继续使用登录凭证。请求体加入 `"stream": true` 且使用 `"mode": "rag"` 时，后端返回 SSE。每个 `data:` 行包含一个 JSON 对象，`text` 事件携带正文片段，`done` 携带 `sources`，`error` 表示生成失败。未传 `stream` 时保留原来的 JSON 返回格式。Agent 仍使用普通请求。
+
+```powershell
+& './.venv/Scripts/python.exe' -X utf8 -m unittest tests.test_stream
+& './.venv/Scripts/python.exe' -X utf8 -m tests.stream_smoke
+```
+
+第二条命令使用本地 BGE 缓存、临时账号、SQLite 和 Chroma，模拟两段之间的生成延迟。
+需要真实测试时，在第二条命令末尾加 `--live`。这会把虚构测试资料和问题发送给 DeepSeek，消耗一次模型请求的额度。
+`first` 从发出问答请求前计时，到客户端收到第一段正文为止，包含检索与模型等待时间。`total` 计至收到结束事件和引用。两项均不含上传、首次建库和浏览器渲染时间。
+
 ## 复跑评测
 
 为便于与历史基线比较，请保留原有的 209 条示例数据和对应索引。以下命令分别测试本地检索和使用模拟模型回复的 Agent 流程。

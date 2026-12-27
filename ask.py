@@ -1,13 +1,23 @@
 import sys
-from core.llm import chat
+from core.llm import chat, chat_stream
 
 
-def ask(prompt, system="你是一个只根据【参考资料】回答的助手。用中文回答，专有名词保留英文原文。如果参考资料不足以回答，只输出这一句：资料中没有相关信息。"):
-    messages = [
+SYSTEM = "你是一个只根据【参考资料】回答的助手。用中文回答，专有名词保留英文原文。如果参考资料不足以回答，只输出这一句：资料中没有相关信息。"
+
+
+def messages_for(prompt, system):
+    return [
         {"role": "system", "content": system},
         {"role": "user", "content": prompt},
     ]
-    reply = chat(messages)
+
+
+def ask_stream(prompt, system=SYSTEM):
+    yield from chat_stream(messages_for(prompt, system))
+
+
+def ask(prompt, system=SYSTEM):
+    reply = chat(messages_for(prompt, system))
     if not reply :
         return None
     else:

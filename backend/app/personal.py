@@ -12,6 +12,7 @@ from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ask import ask
+from .streaming import stream_answer
 from core.agent import run_agent
 from core.ingest import find_missing_chunks, parse_pdf, parse_txt, upsert_chunks
 from core.rag import search_kb
@@ -92,6 +93,7 @@ def sync_private_index(db, user_id, directory):
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     mode: Literal["rag", "agent"] = "rag"
+    stream: bool = False
 
 
 def register_qa(app, current_user, connect, db_dir):
@@ -112,10 +114,15 @@ def register_qa(app, current_user, connect, db_dir):
             return hits
 
         if data.mode == "agent":
+            if data.stream:
+                raise HTTPException(422, "当前仅纯 RAG 支持流式输出")
             answer = run_agent(data.question, search=retrieve)
         else:
             hits = retrieve(data.question)
-            answer = ask(build_prompt(data.question, hits)) if hits else "资料中没有相关信息。"
+            prompt = build_prompt(data.question, hits) if hits else None
+            if data.stream:
+                return stream_answer(prompt, hits)
+            answer = ask(prompt) if hits else "资料中没有相关信息。"
         if not answer:
             raise HTTPException(502, "模型未返回回答")
         return {"answer": answer, "sources": list(sources.values())}

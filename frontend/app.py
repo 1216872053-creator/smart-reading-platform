@@ -1,14 +1,15 @@
-# Streamlit 前端入口，后续补充页面。
 import secrets
 import sys
+from time import perf_counter
 from pathlib import Path
 import requests
 
 import streamlit as st
 
-# 把项目根目录加进 sys.path，这样才能 import 上一层的 rag.py
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+
+from frontend.streaming import show_stream
 
 API_URL = "http://127.0.0.1:8000"
 
@@ -18,9 +19,15 @@ def api(method, path, *, optional=False, timeout=150, **kwargs):
     try:
         with requests.Session() as session:
             session.trust_env = False
+            started = perf_counter()
             res = session.request(method, API_URL + path, timeout=timeout,
                                   headers={"Authorization": f"Bearer {token}"} if token else {},
                                   **kwargs)
+            if kwargs.get("stream"):
+                with res:
+                    if res.ok:
+                        return show_stream(res, started)
+                    _ = res.content
     except requests.RequestException:
         if optional:
             return None
@@ -103,17 +110,16 @@ mode = st.radio("问答模式", ["纯 RAG", "Agent"], horizontal=True)
 question = st.text_input("输入你的问题", placeholder="例如：什么是检索增强生成？", key=f"question_{input_id}")
 
 if st.button("提问", type="primary") and question.strip():
-    with st.spinner("正在回答…"):
-        result = api("POST", "/questions", json={
-            "question": question, "mode": "agent" if mode == "Agent" else "rag"
-        })
-        answer, hits = result["answer"], result["sources"]
-
     st.markdown("### 回答")
-    if answer:
-        st.write(answer)
+    if mode == "纯 RAG":
+        hits = api("POST", "/questions", stream=True, json={
+            "question": question, "mode": "rag", "stream": True
+        })
     else:
-        st.error("调用失败，请检查网络或 .env 里的 key")
+        with st.spinner("正在回答…"):
+            result = api("POST", "/questions", json={"question": question, "mode": "agent"})
+        hits = result["sources"]
+        st.write(result["answer"])
 
     st.divider()
     source_labels = []
