@@ -2,8 +2,11 @@ from core.llm import chat
 from core.tools import TOOLS, run_tool_call
 
 
-def run_agent(question, max_steps=3, *, on_tool_result=None, search=None):
-    messages = [{"role": "user", "content": question}]
+def run_agent(question, max_steps=3, *, on_tool_result=None, search=None, history=None):
+    messages = [
+        *(history or []),
+        {"role": "user", "content": question}
+    ]
     for _ in range(max_steps):
         reply = chat(messages, tools=TOOLS)
         if reply is None:

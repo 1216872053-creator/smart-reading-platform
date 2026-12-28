@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from frontend.streaming import show_stream
+from frontend.conversations import select_conversation, show_history, show_sources
 
 API_URL = "http://127.0.0.1:8000"
 
@@ -78,6 +79,7 @@ with st.sidebar:
     if st.button("退出登录"):
         st.session_state.clear()
         st.rerun()
+    chat = select_conversation(api, input_id)
     st.header("个人知识库")
     upload = st.file_uploader("上传 PDF 或 UTF-8 TXT", type=["pdf", "txt"], key=f"upload_{input_id}")
     if st.button("加入知识库", disabled=upload is None, key="import_file"):
@@ -106,39 +108,24 @@ with st.sidebar:
                 users.metric("账号总数", stats["user_count"])
                 documents.metric("文档总数", stats["document_count"])
 
+show_history(chat)
+cid = chat["id"] if chat else None
 mode = st.radio("问答模式", ["纯 RAG", "Agent"], horizontal=True)
-question = st.text_input("输入你的问题", placeholder="例如：什么是检索增强生成？", key=f"question_{input_id}")
+with st.form(f"ask_{input_id}_{cid}", clear_on_submit=True):
+    question = st.text_input("输入你的问题", placeholder="例如：什么是检索增强生成？")
+    submit = st.form_submit_button("提问", type="primary")
 
-if st.button("提问", type="primary") and question.strip():
+if submit and question.strip():
+    st.markdown('**本轮问题**')
+    st.caption(question)
+    payload = {"question": question, "conversation_id": cid}
     st.markdown("### 回答")
     if mode == "纯 RAG":
-        hits = api("POST", "/questions", stream=True, json={
-            "question": question, "mode": "rag", "stream": True
-        })
+        hits = api("POST", "/questions", stream=True, json={**payload, "mode": "rag", "stream": True})
     else:
         with st.spinner("正在回答…"):
-            result = api("POST", "/questions", json={"question": question, "mode": "agent"})
+            result = api("POST", "/questions", json={**payload, "mode": "agent"})
         hits = result["sources"]
         st.write(result["answer"])
 
-    st.divider()
-    source_labels = []
-    for d in hits:
-        label = d.get("source") or d["title"]
-        page = d.get("page", 0)
-        if page:
-            label += f"（第 {page} 页）"
-        source_labels.append(label)
-
-    if source_labels:
-        st.caption("参考来源：" + "、".join(dict.fromkeys(source_labels)))
-    elif mode == "Agent":
-        st.caption("本次无知识库出处")
-    else:
-        st.caption("当前未检索到参考资料")
-
-    if hits:
-        with st.expander("查看检索到的原文片段"):
-            for i, d in enumerate(hits, 1):
-                st.markdown(f"**{i}. {source_labels[i - 1]}**")
-                st.text(d["content"][:300] + "…")
+    show_sources(hits, mode)

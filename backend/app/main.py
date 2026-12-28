@@ -9,9 +9,10 @@ from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 import jwt
 from pwdlib import PasswordHash
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
+from .auth_models import Profile, Registration
 from .admin import register_admin
+from .conversations import create_conversation_tables, register_conversations
 from .documents import DocumentSummary, create_documents_table, delete_document, list_documents
 from .personal import parse_chunks, register_qa, store_chunks, sync_private_index
 from .uploads import read_upload, save_upload
@@ -47,22 +48,11 @@ async def lifespan(app):
             )
         """)
         create_documents_table(db)
+        create_conversation_tables(db)
     yield
 
 
 app = FastAPI(title="智能阅读平台 · 账号服务", lifespan=lifespan)
-
-
-class Registration(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    username: str = Field(min_length=3, max_length=32, pattern=r"^[\p{L}0-9_-]+$")
-    password: SecretStr = Field(min_length=8, max_length=128)
-
-
-class Profile(BaseModel):
-    id: int
-    username: str
-    role: str
 
 
 @app.exception_handler(RequestValidationError)
@@ -146,5 +136,6 @@ def remove_document(
     return Response(status_code=204)
 
 
+register_conversations(app, current_user, connect)
 register_admin(app, current_user, connect)
 register_qa(app, current_user, connect, lambda: DB.parent)

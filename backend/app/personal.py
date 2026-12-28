@@ -12,6 +12,7 @@ from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ask import ask
+from .conversations import load_history, save_turn
 from .streaming import stream_answer
 from core.agent import run_agent
 from core.ingest import find_missing_chunks, parse_pdf, parse_txt, upsert_chunks
@@ -94,6 +95,7 @@ class Question(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     mode: Literal["rag", "agent"] = "rag"
     stream: bool = False
+    conversation_id: int | None = Field(default=None, ge=1, le=2**63-1)
 
 
 def register_qa(app, current_user, connect, db_dir):
@@ -103,6 +105,15 @@ def register_qa(app, current_user, connect, db_dir):
             raise HTTPException(422, "问题不能为空")
         user_id = user["id"]
         sources = {}
+        cid = data.conversation_id
+        history = []
+        if cid is not None:
+            with closing(connect()) as db:
+                history = load_history(db, user_id, cid)
+
+        def remember(answer):
+            if cid is not None:
+                save_turn(connect, user_id, cid, data.mode, data.question, answer)
 
         def retrieve(question):
             with closing(connect()) as db, db:
@@ -116,13 +127,15 @@ def register_qa(app, current_user, connect, db_dir):
         if data.mode == "agent":
             if data.stream:
                 raise HTTPException(422, "当前仅纯 RAG 支持流式输出")
-            answer = run_agent(data.question, search=retrieve)
+            answer = run_agent(data.question, search=retrieve, history=history)
         else:
             hits = retrieve(data.question)
             prompt = build_prompt(data.question, hits) if hits else None
             if data.stream:
-                return stream_answer(prompt, hits)
-            answer = ask(prompt) if hits else "资料中没有相关信息。"
-        if not answer:
+                return stream_answer(prompt, hits, remember if cid is not None else None, history=history)
+            answer = ask(prompt, history=history) if hits else "资料中没有相关信息。"
+        if not answer or not answer.strip():
             raise HTTPException(502, "模型未返回回答")
+        if answer != "已达到最大步数":
+            remember(answer)
         return {"answer": answer, "sources": list(sources.values())}

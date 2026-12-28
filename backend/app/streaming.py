@@ -1,7 +1,9 @@
 """个人库问答的 SSE 输出。检索在创建响应之前完成。"""
 import json
+import sqlite3
 
 import requests
+from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
 
 from ask import ask_stream
@@ -12,12 +14,17 @@ def event(kind, **fields):
     return f"data: {payload}\n\n"
 
 
-def answer_events(prompt, hits):
+def answer_events(prompt, hits, on_complete=None, *, history=None):
+    parts = []
     if not hits:
-        yield event("text", content="资料中没有相关信息。")
+        parts.append("资料中没有相关信息。")
+        yield event("text", content=parts[0])
     else:
         try:
-            for text in ask_stream(prompt):
+            chunks = ask_stream(prompt, history=history) if history else ask_stream(prompt)
+            for text in chunks:
+                if on_complete:
+                    parts.append(text)
                 yield event("text", content=text)
         except requests.Timeout:
             yield event("error", message="模型响应超时，请稍后重试。")
@@ -31,12 +38,18 @@ def answer_events(prompt, hits):
                 AttributeError, IndexError, RuntimeError):
             yield event("error", message="未收到完整的模型回答，请重试。")
             return
+    if on_complete:
+        try:
+            on_complete("".join(parts))
+        except (HTTPException, sqlite3.Error):
+            yield event("error", message="会话已删除或保存失败，本次回答未保存。")
+            return
     yield event("done", sources=hits)
 
 
-def stream_answer(prompt, hits):
+def stream_answer(prompt, hits, on_complete=None, *, history=None):
     return StreamingResponse(
-        answer_events(prompt, hits),
+        answer_events(prompt, hits, on_complete, history=history),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
