@@ -16,6 +16,7 @@ from .conversations import create_conversation_tables, register_conversations
 from .documents import DocumentSummary, create_documents_table, delete_document, list_documents
 from .personal import parse_chunks, register_qa, store_chunks, sync_private_index
 from .uploads import read_upload, save_upload
+from .usage import create_usage_table
 
 ROOT = Path(__file__).resolve().parents[2]
 DB = ROOT / "data/database/users.db"
@@ -49,6 +50,7 @@ async def lifespan(app):
         """)
         create_documents_table(db)
         create_conversation_tables(db)
+        create_usage_table(db)
     yield
 
 

@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 
 from frontend.streaming import show_stream
 from frontend.conversations import select_conversation, show_history, show_sources
+from frontend.dashboard import show_dashboard
 
 API_URL = "http://127.0.0.1:8000"
 
@@ -107,7 +108,11 @@ with st.sidebar:
                 users, documents = st.columns(2)
                 users.metric("账号总数", stats["user_count"])
                 documents.metric("文档总数", stats["document_count"])
+        dashboard = st.toggle("打开问答看板")
 
+if profile["role"] == "admin" and dashboard:
+    show_dashboard(api)
+    st.stop()
 show_history(chat)
 cid = chat["id"] if chat else None
 mode = st.radio("问答模式", ["纯 RAG", "Agent"], horizontal=True)

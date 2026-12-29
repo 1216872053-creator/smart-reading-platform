@@ -1,5 +1,8 @@
 """离线运行 python -m unittest tests.test_stream。"""
 import json
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -38,18 +41,20 @@ class ParseTests(unittest.TestCase):
 
 class RouteTests(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(main.app)
-        self.addCleanup(self.client.close)
+        folder = self.enterContext(TemporaryDirectory(dir=Path.cwd()))
+        self.enterContext(patch.object(main, "DB", Path(folder) / "test.db"))
+        self.enterContext(patch.object(main, "dotenv_values", return_value={"JWT_SECRET": "x" * 32}))
+        self.client = self.enterContext(TestClient(main.app))
         self.user = {"id": 15}
+        with closing(main.connect()) as db, db:
+            db.execute("INSERT INTO users(id, username, password_hash) VALUES (15, 'fixture', 'unused')")
         main.app.dependency_overrides[main.current_user] = lambda: self.user
         self.addCleanup(main.app.dependency_overrides.pop, main.current_user)
         self.body = dict(question="测试", mode="rag", stream=True)
         self.hits = [{"id": "1", "content": "原文", "title": "样例", "page": 2}]
 
     def post(self, hits, **kw):
-        from pathlib import Path
-        with (patch.object(main, "DB", Path(":memory:")),
-              patch.object(personal, "sync_private_index", return_value=(hits, None)) as sync,
+        with (patch.object(personal, "sync_private_index", return_value=(hits, None)) as sync,
               patch.object(personal, "get_model"),
               patch.object(personal, "search_kb", return_value=hits)):
             response = self.client.post("/questions", json={**self.body, **kw})

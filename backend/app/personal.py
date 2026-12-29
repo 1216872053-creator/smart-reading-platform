@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from ask import ask
 from .conversations import load_history, save_turn
 from .streaming import stream_answer
+from .usage import track_questions
 from core.agent import run_agent
 from core.ingest import find_missing_chunks, parse_pdf, parse_txt, upsert_chunks
 from core.rag import search_kb
@@ -100,7 +101,8 @@ class Question(BaseModel):
 
 def register_qa(app, current_user, connect, db_dir):
     @app.post("/questions", summary="使用个人知识库问答")
-    def question_route(data: Question, user=Depends(current_user)):
+    def question_route(data: Question, user=Depends(current_user),
+                       run=Depends(track_questions(connect), scope="request")):
         if not data.question.strip():
             raise HTTPException(422, "问题不能为空")
         user_id = user["id"]
@@ -124,18 +126,23 @@ def register_qa(app, current_user, connect, db_dir):
                 sources[hit["id"]] = hit
             return hits
 
+        if data.mode == "agent" and data.stream:
+            raise HTTPException(422, "当前仅纯 RAG 支持流式输出")
+        run.user_id, run.mode, run.streaming = user_id, data.mode, data.stream
         if data.mode == "agent":
-            if data.stream:
-                raise HTTPException(422, "当前仅纯 RAG 支持流式输出")
             answer = run_agent(data.question, search=retrieve, history=history)
         else:
             hits = retrieve(data.question)
             prompt = build_prompt(data.question, hits) if hits else None
             if data.stream:
-                return stream_answer(prompt, hits, remember if cid is not None else None, history=history)
+                return stream_answer(prompt, hits, remember if cid is not None else None,
+                                     history=history, run=run)
             answer = ask(prompt, history=history) if hits else "资料中没有相关信息。"
         if not answer or not answer.strip():
             raise HTTPException(502, "模型未返回回答")
         if answer != "已达到最大步数":
             remember(answer)
+            run.status = "empty" if data.mode == "rag" and not sources else "ok"
+        else:
+            run.status = "limit"
         return {"answer": answer, "sources": list(sources.values())}
