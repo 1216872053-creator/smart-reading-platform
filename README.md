@@ -96,6 +96,8 @@ SentenceTransformer("BAAI/bge-small-zh-v1.5", device="cpu")
 
 ## 复跑评测
 
+[D37 四项指标与复跑命令](docs/D37-benchmarks.md) 包含文档解析、Hit@3 与宏平均 Recall@3、真实工具执行校验及四账号并发结果。下表保留早期基线，便于区分不同批次。
+
 为便于与历史基线比较，请保留原有的 209 条示例数据和对应索引。以下命令分别测试本地检索和使用模拟模型回复的 Agent 流程。
 
 ```powershell
