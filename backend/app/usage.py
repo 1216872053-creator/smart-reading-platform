@@ -1,6 +1,7 @@
 """每次通过权限和参数校验的问答产生一行运行记录。"""
 from contextlib import closing
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 import logging
 import sqlite3
 from time import perf_counter
@@ -58,6 +59,25 @@ def track_questions(connect):
                 except sqlite3.Error:
                     logging.getLogger(__name__).warning("运行日志写入失败，统计可能不完整")
     return track
+
+
+def activity(db):
+    """按北京时间补齐最近七个自然日。只返回聚合值。"""
+    today = datetime.now(timezone(timedelta(hours=8))).date()
+    days = {str(today - timedelta(days=i)): 0 for i in range(6, -1, -1)}
+    for day, count in db.execute("""
+        SELECT date(created_at, '+8 hours'), COUNT(*) FROM question_runs
+        GROUP BY 1
+    """):
+        if day in days:
+            days[day] = count
+    docs = {"PDF": 0, "TXT": 0}
+    for suffix, count in db.execute("""
+        SELECT upper(substr(filename, -3)), COUNT(*) FROM documents GROUP BY 1
+    """):
+        label = suffix if suffix in ("PDF", "TXT") else "其他"
+        docs[label] = docs.get(label, 0) + count
+    return {"daily": days, "documents": docs}
 
 
 def usage_summary(db):

@@ -3,7 +3,7 @@
 from contextlib import closing
 
 from fastapi import Depends, HTTPException
-from .usage import usage_summary
+from .usage import activity, usage_summary
 
 
 def register_admin(app, current_user, connect):
@@ -23,5 +23,6 @@ def register_admin(app, current_user, connect):
 
     @app.get("/admin/usage", dependencies=[Depends(require_admin)], summary="全站问答运行统计")
     def usage():
-        with closing(connect()) as db:
-            return usage_summary(db)
+        with closing(connect()) as db, db:
+            db.execute("BEGIN")
+            return {**usage_summary(db), **activity(db)}

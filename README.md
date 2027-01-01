@@ -37,13 +37,17 @@ flowchart TD
 
 ## 在 Windows 上运行
 
+完整的双终端启动、五模块演示和常见问题见 [交付演示指南](docs/D38-demo.md)。
+
 使用 Python 3.12、Git 和 PowerShell。以下命令从克隆仓库开始。已有仓库可直接进入项目根目录，已有虚拟环境可跳过创建步骤。
 
 ```powershell
 git clone https://github.com/1216872053-creator/smart-reading-platform.git
 Set-Location smart-reading-platform
+Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
 python -m venv .venv
 & './.venv/Scripts/python.exe' -m pip install -r requirements.txt
+& './.venv/Scripts/python.exe' -m pip check
 ```
 
 ### 准备本地检索

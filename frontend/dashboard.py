@@ -11,6 +11,20 @@ def show_dashboard(api):
     if stats is None:
         st.warning("统计暂不可用，请稍后刷新或检查管理员权限。")
         return
+    if st.toggle("查看每日提问趋势和文档数量"):
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**近七日提问次数**")
+            daily = stats["daily"]
+            st.line_chart({"日期": list(daily), "次数": list(daily.values())},
+                          x="日期", y="次数", height=245, color="#087F79")
+            st.caption(f"北京时间 · 近七日共 {sum(daily.values())} 次，含今天")
+        with right:
+            st.markdown("**知识库文档数量**")
+            docs = stats["documents"]
+            st.bar_chart({"格式": list(docs), "文档数": list(docs.values())},
+                         x="格式", y="文档数", height=245, color="#3868AE")
+            st.caption("全站当前文档 · " + " · ".join(f"{k} {v}" for k, v in docs.items()))
     if not stats["total"]:
         st.info("尚无问答记录。完成一次提问后，刷新即可查看。")
         return
